@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achterbahn am Rennsitz – Anleitung</title>
+<meta name="description" content="Achterbahn-Simulator für den selbstgebauten 2DOF-Rennsitz: SimHub bewegt den Sitz, neun Bahnen in der Unity-Fassung. Anleitung zum Herunterladen, Einrichten und Losfahren.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%231b1446'/%3E%3Cpath d='M10 80 C30 80 30 24 50 24 S68 70 80 52 S94 40 100 40' stroke='%23ffcc29' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='24' r='9' fill='%23ff3d8b'/%3E%3C/svg%3E">
+<style>
+:root {
+  --nacht: #1b1446; --nacht-2: #2a1f66; --pink: #ff3d8b; --gelb: #ffcc29; --tuerkis: #19d3c5; --orange: #ff7a29; --gruen: #3ccf5a; --lila: #9b5cff;
+  --bg: light-dark(#fff8ef, #0f0b26); --karte: light-dark(#ffffff, #1d1747); --ink: light-dark(#1d1638, #f3f0ff);
+  --mute: light-dark(#65608a, #b3abd8); --linie: light-dark(#ece4f5, #352c6e); --weich: light-dark(#f6efff, #1a1440);
+  --r: 20px; --max: 1140px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+h1, h2, h3 { line-height: 1.1; margin: 0 0 .5em; letter-spacing: -.02em; }
+h2 { font-size: clamp(30px, 4.4vw, 46px); }
+h3 { font-size: 20px; }
+p { margin: 0 0 1em; }
+section { padding: 88px 0; }
+.mute { color: var(--mute); }
+.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+code, kbd { font: 600 .88em ui-monospace, "Cascadia Code", Consolas, monospace; }
+code { background: var(--weich); border: 1px solid var(--linie); border-radius: 6px; padding: 1px 6px; }
+kbd { display: inline-block; min-width: 30px; text-align: center; background: var(--karte); border: 1px solid var(--linie); border-bottom-width: 3px; border-radius: 8px; padding: 3px 8px; }
+
+/* Lichterkette */
+.lichter { height: 18px; background: radial-gradient(circle at 9px 9px, var(--gelb) 0 4px, transparent 5px) 0 0 / 36px 18px, radial-gradient(circle at 27px 9px, var(--pink) 0 4px, transparent 5px) 0 0 / 36px 18px; }
+.lichter.tuerkis { background: radial-gradient(circle at 9px 9px, var(--tuerkis) 0 4px, transparent 5px) 0 0 / 36px 18px, radial-gradient(circle at 27px 9px, var(--gelb) 0 4px, transparent 5px) 0 0 / 36px 18px; }
+@media (prefers-reduced-motion: no-preference) { .lichter { animation: blink 1.2s steps(2) infinite; } }
+@keyframes blink { 50% { background-position: 18px 0, 18px 0; } }
+
+/* Navigation */
+header.nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--nacht) 94%, transparent); backdrop-filter: blur(8px); color: #fff; }
+header.nav .wrap { display: flex; align-items: center; gap: 22px; min-height: 60px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; text-decoration: none; margin-right: auto; }
+.logo svg { width: 32px; height: 32px; }
+header.nav nav { display: flex; gap: 20px; font-weight: 600; font-size: 15px; }
+header.nav nav a { text-decoration: none; opacity: .85; }
+header.nav nav a:hover { opacity: 1; color: var(--gelb); }
+@media (max-width: 760px) { header.nav nav a:not(.gh) { display: none; } }
+
+/* Hero */
+.hero { background: radial-gradient(ellipse at 80% 0%, #4b2aa8 0, transparent 60%), radial-gradient(ellipse at 0% 100%, #7a1f6e 0, transparent 55%), var(--nacht); color: #f6f2ff; padding: 56px 0 0; overflow: hidden; position: relative; }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+.sterne { position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff9 50%, transparent), radial-gradient(1.5px 1.5px at 34% 8%, #fff8 50%, transparent), radial-gradient(2px 2px at 58% 22%, #fff9 50%, transparent), radial-gradient(1.5px 1.5px at 76% 12%, #fff7 50%, transparent), radial-gradient(1.5px 1.5px at 90% 30%, #fff8 50%, transparent), radial-gradient(1.5px 1.5px at 22% 40%, #fff6 50%, transparent); pointer-events: none; }
+.pille { display: inline-flex; gap: 8px; align-items: center; border: 1px solid #ffffff40; border-radius: 999px; padding: 5px 14px; font-size: 14px; font-weight: 600; margin-bottom: 22px; }
+.pille b { color: var(--gelb); }
+.hero h1 { font-size: clamp(42px, 7vw, 78px); margin-bottom: 20px; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--gelb), var(--orange), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .lead { font-size: 19px; color: #ddd6f6; max-width: 32em; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
+.knopf { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 14px; font-weight: 800; text-decoration: none; border: 2px solid transparent; transition: transform .15s; }
+.knopf:hover { transform: translateY(-2px); }
+.knopf.voll { background: var(--gelb); color: #2a1a00; box-shadow: 0 6px 0 #c99500; }
+.knopf.rand { border-color: #ffffff66; color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; padding: 0; margin: 0 0 56px; font-weight: 600; font-size: 15px; color: #ddd6f6; }
+.chips li::before { content: "★"; color: var(--gelb); margin-right: 8px; }
+.bild-rahmen { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px #0008, 0 0 0 6px #ffffff14; transform: rotate(2deg); background: #000; }
+.bild-rahmen img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; }
+.buehne { position: relative; margin-bottom: 56px; }
+.blase { position: absolute; left: -16px; bottom: -18px; background: var(--pink); color: #fff; font-weight: 800; padding: 9px 16px; border-radius: 16px 16px 16px 4px; transform: rotate(-6deg); box-shadow: 0 10px 24px #0005; }
+.bahn-svg { width: 100%; height: 120px; margin-top: -10px; }
+.bahn-svg .schiene { stroke: var(--gelb); stroke-width: 5; fill: none; }
+.bahn-svg .stuetze { stroke: #ffffff30; stroke-width: 3; }
+
+/* Ablauf */
+.ablauf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+@media (max-width: 980px) { .ablauf { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .ablauf { grid-template-columns: 1fr; } }
+.schritt { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 24px; position: relative; border-top: 6px solid var(--f, var(--pink)); }
+.schritt .icon { font-size: 36px; margin-bottom: 8px; }
+.schritt .nr { position: absolute; top: 14px; right: 18px; font-weight: 900; font-size: 44px; color: color-mix(in srgb, var(--f, var(--pink)) 22%, transparent); line-height: 1; }
+.schritt p { font-size: 15.5px; margin: 0; }
+
+/* Bahnen */
+.bunt { background: var(--weich); }
+.bahnen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 960px) { .bahnen { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .bahnen { grid-template-columns: 1fr; } }
+.bahn { background: var(--karte); border-radius: var(--r); padding: 22px; border: 1px solid var(--linie); position: relative; overflow: hidden; transition: transform .2s; }
+.bahn:hover { transform: translateY(-4px) rotate(-.4deg); }
+.bahn::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 90px; background: linear-gradient(135deg, var(--a), var(--b)); }
+.bahn > * { position: relative; }
+.bahn .kopf { display: flex; align-items: center; gap: 14px; height: 68px; color: #fff; }
+.bahn .emoji { font-size: 40px; filter: drop-shadow(0 4px 6px #0004); }
+.bahn .kopf b { font-size: 21px; text-shadow: 0 2px 6px #0004; }
+.bahn .taste { margin-left: auto; background: #ffffffd9; color: #1d1638; font-weight: 900; border-radius: 10px; padding: 2px 10px; font-size: 15px; }
+.bahn p { font-size: 15px; margin: 18px 0 12px; }
+.mut { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--mute); }
+.mut i { display: inline-flex; gap: 3px; }
+.mut i s { width: 14px; height: 14px; border-radius: 4px; background: var(--linie); }
+.mut i s.an { background: var(--b); }
+.fassung { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--weich); color: var(--mute); margin-left: auto; }
+
+/* Galerie */
+.galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+@media (max-width: 760px) { .galerie { grid-template-columns: 1fr; } }
+.galerie figure { margin: 0; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); overflow: hidden; }
+.galerie img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #000; }
+.galerie figcaption { padding: 14px 18px; font-size: 15px; }
+.galerie figcaption b { color: var(--pink); }
+
+/* Installieren */
+.install { background: linear-gradient(160deg, #18a99f, #146f9e 55%, var(--nacht)); color: #fff; }
+.install .eyebrow { color: var(--gelb); }
+.install .wrap > p { color: #e2f6ff; max-width: 40em; }
+.weg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 28px; }
+@media (max-width: 860px) { .weg { grid-template-columns: 1fr; } }
+.weg .panel { background: #ffffff14; border: 1px solid #ffffff30; border-radius: var(--r); padding: 26px; backdrop-filter: blur(4px); }
+.weg .panel:not(.empf) code { background: #ffffff24; border-color: #ffffff40; color: #fff; }
+.weg .panel.empf code { background: #f6efff; border-color: #ece4f5; color: #1d1638; }
+.weg .panel.empf { background: #fff; color: #1d1638; border: 0; box-shadow: 0 20px 50px #0004; }
+.weg .panel.empf .stempel { background: var(--pink); color: #fff; }
+.stempel { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #ffffff30; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.weg ol { padding-left: 1.3em; margin: 0; }
+.weg li { margin: 0 0 .6em; }
+.weg li::marker { font-weight: 900; color: var(--orange); }
+.warn { margin-top: 24px; display: grid; grid-template-columns: auto 1fr; gap: 16px; background: var(--gelb); color: #2a1a00; border-radius: var(--r); padding: 22px 24px; }
+.warn .icon { font-size: 34px; }
+.warn p { margin: 0 0 .5em; }
+.warn p:last-child { margin: 0; }
+
+/* Karten allgemein */
+.raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 900px) { .raster { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .raster { grid-template-columns: 1fr; } }
+.karte { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 24px; }
+.karte .icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; margin-bottom: 12px; background: color-mix(in srgb, var(--f, var(--pink)) 18%, transparent); }
+.karte p { font-size: 15.5px; margin: 0; }
+
+/* SimHub */
+.zwei { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
+@media (max-width: 880px) { .zwei { grid-template-columns: 1fr; } }
+.liste { counter-reset: n; list-style: none; padding: 0; margin: 0; }
+.liste li { counter-increment: n; position: relative; padding: 0 0 16px 52px; }
+.liste li::before { content: counter(n); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; background: var(--lila); }
+.liste li:nth-child(2)::before { background: var(--pink); }
+.liste li:nth-child(3)::before { background: var(--orange); }
+.liste li:nth-child(4)::before { background: var(--tuerkis); }
+.werte { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 15.5px; }
+.werte td { padding: 8px 12px; background: var(--weich); }
+.werte td:first-child { border-radius: 10px 0 0 10px; font-weight: 600; }
+.werte td:last-child { border-radius: 0 10px 10px 0; text-align: right; font-weight: 800; }
+.balken { display: inline-block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--tuerkis), var(--lila)); vertical-align: middle; margin-right: 8px; }
+
+/* Status */
+.status { display: grid; gap: 10px; margin-top: 28px; }
+.status div { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: center; background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 12px 16px; font-size: 15.5px; }
+@media (max-width: 640px) { .status div { grid-template-columns: 1fr; } }
+.lampe { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; }
+.lampe::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: none; }
+
+/* Bedienung */
+.tasten { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 28px; }
+@media (max-width: 700px) { .tasten { grid-template-columns: 1fr; } }
+.tasten div { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--linie); font-size: 15.5px; }
+.tasten div span:first-child { display: flex; gap: 6px; flex-wrap: wrap; min-width: 190px; }
+
+/* Sicherheit */
+.sicher { background: repeating-linear-gradient(-45deg, #ffcc29 0 22px, #1d1638 22px 44px); padding: 14px 0; }
+.sicher-box { background: var(--karte); border-radius: var(--r); padding: 34px; display: grid; grid-template-columns: auto 1fr; gap: 26px; }
+@media (max-width: 700px) { .sicher-box { grid-template-columns: 1fr; } }
+.sicher-box .gross { font-size: 70px; line-height: 1; }
+.sicher-box ul { margin: 0; padding-left: 1.2em; }
+.sicher-box li { margin-bottom: .45em; }
+.sicher-box li strong { color: var(--pink); }
+
+/* Aufbau */
+.kette { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 28px 0; }
+.glied { flex: 1 1 150px; background: var(--karte); border: 1px solid var(--linie); border-radius: 16px; padding: 16px; text-align: center; border-bottom: 5px solid var(--f); }
+.glied b { display: block; font-size: 17px; }
+.glied span { font-size: 13px; color: var(--mute); }
+.glied .e { font-size: 30px; display: block; margin-bottom: 4px; }
+.pfeil { align-self: center; font-size: 22px; color: var(--mute); }
+@media (max-width: 760px) { .pfeil { transform: rotate(90deg); flex-basis: 100%; text-align: center; } }
+
+/* FAQ */
+details { background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 0 20px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; padding: 16px 0; list-style: none; display: flex; gap: 12px; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; margin-left: auto; font-size: 24px; color: var(--pink); font-weight: 400; }
+details[open] summary::after { content: "–"; }
+details > div { padding: 0 0 16px; font-size: 15.5px; }
+
+footer { background: var(--nacht); color: #cfc8ee; padding: 40px 0; font-size: 14px; }
+footer a { color: var(--gelb); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#2a1f66"/><path d="M10 80 C30 80 30 24 50 24 S68 70 80 52 S94 40 100 40" stroke="#ffcc29" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="50" cy="24" r="9" fill="#ff3d8b"/></svg>
+      Achterbahn am Rennsitz
+    </a>
+    <nav>
+      <a href="#so-gehts">So geht's</a>
+      <a href="#bahnen">Bahnen</a>
+      <a href="#installieren">Installieren</a>
+      <a href="#simhub">SimHub</a>
+      <a href="#sicherheit">Sicherheit</a>
+      <a class="gh" href="https://github.com/Monaco85/RollercosterSim">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="sterne"></div>
+  <div class="wrap">
+    <div>
+      <div class="pille">🎢 Neu in <b>v1.5</b>: nur noch die Unity-EXE starten</div>
+      <h1>Achterbahn fahren – <em>im Rennsitz!</em></h1>
+      <p class="lead">Ein Achterbahn-Simulator für den selbstgebauten 2DOF-Rennsitz. Das Spiel läuft auf dem PC, SimHub kippt den Sitz bei jedem Hügel, Looping und jeder Steilkurve mit, und auf Wunsch rüttelt der Bass Shaker. Gebaut für gemeinsame Fahrten mit Kindern.</p>
+      <div class="knoepfe">
+        <a class="knopf voll" href="https://github.com/Monaco85/RollercosterSim/releases/latest">⬇ Neueste Version laden</a>
+        <a class="knopf rand" href="#so-gehts">So geht's</a>
+      </div>
+      <ul class="chips">
+        <li>9 Bahnen</li>
+        <li>Rummel, Dinos, Ritterburg</li>
+        <li>Boxauto mit Lenkrad</li>
+        <li>Kostenlos &amp; quelloffen</li>
+      </ul>
+    </div>
+    <div class="buehne">
+      <div class="bild-rahmen"><img src="clips/unity-wilde-maus.gif" alt="Fahrt mit der Wilden Maus über den Rummel" width="960" height="540"></div>
+      <div class="blase">Festhalten! 🎉</div>
+    </div>
+  </div>
+  <svg class="bahn-svg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <g class="stuetze"><line x1="150" y1="64" x2="150" y2="120"/><line x1="330" y1="22" x2="330" y2="120"/><line x1="520" y1="88" x2="520" y2="120"/><line x1="720" y1="34" x2="720" y2="120"/><line x1="930" y1="70" x2="930" y2="120"/><line x1="1080" y1="40" x2="1080" y2="120"/></g>
+    <path id="spur" class="schiene" d="M-20 100 C80 100 100 60 150 64 S260 20 330 22 S440 100 520 88 S640 30 720 34 S860 80 930 70 S1030 40 1080 40 S1180 80 1220 90"/>
+    <g>
+      <rect x="-14" y="-18" width="28" height="16" rx="5" fill="#ff3d8b"/>
+      <circle cx="0" cy="-24" r="5" fill="#ffcc29"/>
+      <animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#spur"/></animateMotion>
+    </g>
+  </svg>
+  <div class="lichter"></div>
+</section>
+
+<section id="so-gehts">
+  <div class="wrap">
+    <div class="eyebrow">So geht's</div>
+    <h2>Vier Schritte bis zur ersten Fahrt.</h2>
+    <p class="mute" style="max-width:40em">Einmal einrichten, danach reicht: SimHub an, Spiel an, einsteigen.</p>
+    <div class="ablauf">
+      <div class="schritt" style="--f:var(--pink)"><span class="nr">1</span><div class="icon">⬇️</div><h3>Laden</h3><p>Unter <b>Releases</b> die ZIP herunterladen, freigeben und entpacken.</p></div>
+      <div class="schritt" style="--f:var(--orange)"><span class="nr">2</span><div class="icon">🎛️</div><h3>SimHub starten</h3><p>Beim ersten Mal trägt sich die Achterbahn selbst ein. Dort „Achterbahn“ aktivieren.</p></div>
+      <div class="schritt" style="--f:var(--tuerkis)"><span class="nr">3</span><div class="icon">🎢</div><h3>Spiel starten</h3><p><code>Achterbahn.exe</code> doppelklicken. Oben rechts steht „Sitz verbunden“.</p></div>
+      <div class="schritt" style="--f:var(--lila)"><span class="nr">4</span><div class="icon">🧒</div><h3>Testen, dann fahren</h3><p>Erst ohne Mitfahrer „Sitz testen“, dann die Kleine Raupe, dann gemeinsam.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="lichter tuerkis"></div>
+<section class="bunt" id="bahnen">
+  <div class="wrap">
+    <div class="eyebrow">Die Bahnen</div>
+    <h2>Von gemütlich bis „nur für Große“.</h2>
+    <p class="mute" style="max-width:42em">Die Unity-Fassung hat neun Bahnen, jede mit eigener Welt und eigener Musik. Die Zahl oben rechts ist die Taste in der Bahnwahl. Das Mutmeter zeigt, wie wild es wird.</p>
+    <div class="bahnen">
+      <div class="bahn" style="--a:#3ccf5a;--b:#19a34a"><div class="kopf"><span class="emoji">🐛</span><b>Kleine Raupe</b><span class="taste">1</span></div><p>Gemütlich, ein Tunnel, viele kleine Hügel. Genau richtig für die erste Fahrt.</p><div class="mut">Mut <i><s class="an"></s><s></s><s></s><s></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#3aa0ff;--b:#2563eb"><div class="kopf"><span class="emoji">⚡</span><b>Bergblitz</b><span class="taste">2</span></div><p>Hoher Lifthügel, freier Fall, Kamelhöcker und eine Spirale nach unten.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#ff7a29;--b:#e8452c"><div class="kopf"><span class="emoji">🦖</span><b>Dino-Looping</b><span class="taste">3</span></div><p>Abschuss statt Kettenlift, ein Looping und enge Steilkurven durch den Urwald mit Dinosauriern.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s class="an"></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#a0522d;--b:#6b3410"><div class="kopf"><span class="emoji">👹</span><b>Schüttelmonster</b><span class="taste">4</span></div><p>Raue Holzbahn mit 38 m Abgrund und harten Kurvenwechseln.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s class="an"></s><s class="an"></s></i></div></div>
+      <div class="bahn" style="--a:#9b5cff;--b:#5b2bd1"><div class="kopf"><span class="emoji">🏰</span><b>Ritterburg</b><span class="taste">5</span></div><p>Holzbahn durch Burgtor, Dorf und um den Bergfried herum.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#ff3d8b;--b:#c2185b"><div class="kopf"><span class="emoji">🐭</span><b>Wilde Maus</b><span class="taste">6</span></div><p>Einzelwagen mit Lauflichtern über den Rummel in der Dämmerung, mit Riesenrad und Feuerwerk.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#19d3c5;--b:#0e7c86"><div class="kopf"><span class="emoji">⛵</span><b>Wikinger-Bahn</b><span class="taste">7</span></div><p>Abschuss und drei Loopings am Fjord.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s class="an"></s><s class="an"></s><s class="an"></s></i></div></div>
+      <div class="bahn" style="--a:#ffcc29;--b:#f59e0b"><div class="kopf"><span class="emoji">🏴‍☠️</span><b>Schiffsschaukel</b><span class="taste">8</span></div><p>Hin und her, immer höher. Der Sitz schaukelt mit.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s></s><s></s><s></s></i></div></div>
+      <div class="bahn" style="--a:#5b6bff;--b:#1b1446"><div class="kopf"><span class="emoji">🚗</span><b>Boxauto</b><span class="taste">9</span></div><p>Autoscooter-Halle bei Nacht. Selbst lenken mit Lenkrad, Gamepad oder Tastatur, auch zu zweit im LAN.</p><div class="mut">Mut <i><s class="an"></s><s class="an"></s><s></s><s></s><s></s></i></div></div>
+    </div>
+    <p class="mute" style="margin-top:22px;font-size:15px">Das HTML-Spiel (<code>Achterbahn-Windows.zip</code>) hat die ersten vier Bahnen. Kleine Raupe: 282 m, 11 m hoch · Bergblitz: 639 m, 30 m · Looping-Drache: 603 m, 25 m · Schüttelmonster: 1310 m, 37 m.</p>
+  </div>
+</section>
+<div class="lichter"></div>
+
+<section id="vorschau">
+  <div class="wrap">
+    <div class="eyebrow">Vorschau</div>
+    <h2>So sieht's aus.</h2>
+    <div class="galerie">
+      <figure><img src="clips/unity-rummel.gif" alt="Rummel in der Dämmerung" loading="lazy" width="960" height="540"><figcaption><b>Rummel in der Dämmerung.</b> Riesenrad, Karussell, Freifallturm, 45 Buden, Feuerwerk und rund 370 Besucher.</figcaption></figure>
+      <figure><img src="clips/unity-dino-looping.gif" alt="Dino-Looping im Urwald" loading="lazy" width="960" height="540"><figcaption><b>Dino-Looping.</b> Urwald mit See und Dinosauriern.</figcaption></figure>
+      <figure><img src="clips/unity-ritterburg.gif" alt="Holzbahn an der Ritterburg" loading="lazy" width="960" height="540"><figcaption><b>Ritterburg.</b> Holzbahn durch Burgtor, Dorf und um den Bergfried.</figcaption></figure>
+      <figure><img src="bilder/menue.jpg" alt="Bahnwahl im HTML-Spiel" loading="lazy" width="960" height="540"><figcaption><b>HTML-Spiel.</b> Die kleine Fassung mit vier Bahnen, läuft im Edge-Fenster.</figcaption></figure>
+      <figure><img src="bilder/fahrt.jpg" alt="Fahrt im ersten Wagen" loading="lazy" width="960" height="540"><figcaption><b>Im ersten Wagen.</b> Unten links das Tempo, unten rechts der Druck im Sitz und wie weit er gerade kippt.</figcaption></figure>
+      <figure><img src="bilder/jahrmarkt.jpg" alt="Jahrmarkt mit Bergen und See" loading="lazy" width="960" height="540"><figcaption><b>Kulisse.</b> Berge mit Schneegipfeln, Jahrmarkt, See mit Booten, Ballons und Vögeln.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="installieren">
+  <div class="wrap">
+    <div class="eyebrow">Installieren</div>
+    <h2>In fünf Minuten startklar.</h2>
+    <p>Du brauchst Windows, <b>SimHub ab 9.11.5</b> (am besten die neueste) und einen Sitz, den SimHub steuern kann. Ohne Sitz läuft das Spiel als reine Vorschau.</p>
+    <div class="weg">
+      <div class="panel empf">
+        <span class="stempel">Empfohlen</span>
+        <h3>🌟 Unity-Fassung, 9 Bahnen</h3>
+        <ol>
+          <li>Unter <a href="https://github.com/Monaco85/RollercosterSim/releases/latest"><b>Releases</b></a> die <code>Achterbahn-Unity-Windows.zip</code> laden.</li>
+          <li>ZIP freigeben (siehe gelber Kasten), dann entpacken. Einen alten Ordner ganz ersetzen.</li>
+          <li>SimHub starten.</li>
+          <li><code>Achterbahn.exe</code> doppelklicken. Die Brücke zu SimHub startet unsichtbar mit.</li>
+          <li>Oben rechts muss <b>„Sitz verbunden“</b> stehen.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <span class="stempel">Klein &amp; leicht</span>
+        <h3>🌐 HTML-Spiel, 4 Bahnen</h3>
+        <ol>
+          <li><code>Achterbahn-Windows.zip</code> laden, freigeben, entpacken.</li>
+          <li>SimHub starten.</li>
+          <li><code>Achterbahn.exe</code> doppelklicken. Es öffnen sich ein schwarzes Fenster und das Spiel im Edge-Vollbild. Das schwarze Fenster offen lassen.</li>
+          <li>Spiel-Updates: nur <code>spiel.html</code> neben der EXE ersetzen.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="warn">
+      <div class="icon">🛡️</div>
+      <div>
+        <p><b>Windows blockiert die EXE?</b> Sie ist nicht signiert, deshalb fragt Windows bei jeder neuen Fassung nach.</p>
+        <p><b>Vor dem Entpacken:</b> Rechtsklick auf die ZIP-Datei → „Eigenschaften“ → unten „Zulassen“ anhaken → OK. Kommt trotzdem der blaue Hinweis: „Weitere Informationen“ → „Trotzdem ausführen“.</p>
+        <p>Ist die Datei verschwunden: Windows-Sicherheit → Viren- &amp; Bedrohungsschutz → Schutzverlauf, dort wiederherstellen und zulassen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="simhub">
+  <div class="wrap">
+    <div class="eyebrow">SimHub einrichten</div>
+    <h2>Einmal einstellen, immer fahren.</h2>
+    <div class="zwei">
+      <div>
+        <ol class="liste">
+          <li><b>Spiel einmal starten.</b> Es legt die Spieldefinition unter <code>%LOCALAPPDATA%\SimHub\ExternalSims</code> an.</li>
+          <li><b>SimHub neu starten</b> und in der Spieleliste <b>Achterbahn</b> aktivieren.</li>
+          <li><b>Ohne Kind „Sitz testen“.</b> Stärke „Sanft“ wählen. Das Spiel sagt an, wohin der Sitz fahren soll. Kippt eine Richtung verkehrt, in SimHub bei der Achse das Vorzeichen umdrehen.</li>
+          <li><b>Assetto Corsa prüfen.</b> Danach kurz schauen, ob die Werte fürs Rennspiel noch stimmen.</li>
+        </ol>
+        <p class="mute" style="font-size:15px">Nach einem SimHub-Update: Spiel schließen und <code>Bruecke\SimHub neu einrichten.bat</code> doppelklicken.</p>
+      </div>
+      <div class="karte">
+        <h3>🎚️ Startwerte für Motion</h3>
+        <p class="mute" style="margin-bottom:10px">Schätzung zum Nachfühlen</p>
+        <table class="werte">
+          <tr><td>Global</td><td><span class="balken" style="width:50px"></span>50 %</td></tr>
+          <tr><td>Surge to Pitch</td><td><span class="balken" style="width:100px"></span>100 %</td></tr>
+          <tr><td>Sway to Roll</td><td><span class="balken" style="width:100px"></span>100 %</td></tr>
+          <tr><td>Pitch</td><td><span class="balken" style="width:60px"></span>60 %</td></tr>
+          <tr><td>Roll</td><td><span class="balken" style="width:60px"></span>60 %</td></tr>
+          <tr><td>Heave</td><td><span class="balken" style="width:20px"></span>20 %</td></tr>
+          <tr><td>Yaw, Traction Loss</td><td>aus</td></tr>
+        </table>
+      </div>
+    </div>
+    <h3 style="margin-top:40px">Was oben rechts im Spiel steht</h3>
+    <div class="status">
+      <div><span class="lampe" style="--c:#3ccf5a">Sitz verbunden</span><span>Alles bereit, los geht's.</span></div>
+      <div><span class="lampe" style="--c:#ffcc29">SimHub empfängt noch nicht</span><span>Brücke läuft, aber in SimHub ist „Achterbahn“ noch nicht aktiviert.</span></div>
+      <div><span class="lampe" style="--c:#ff3d5a">SimHub-Einrichtung fehlt</span><span>Meldung lesen (Unity: <code>Bruecke\bruecke.log</code>), SimHub aktualisieren.</span></div>
+      <div><span class="lampe" style="--c:#9aa0b8">Vorschau ohne Sitz</span><span>Das Spiel läuft ohne Brücke. Fahren geht, der Sitz bleibt still.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="bunt" id="bedienung">
+  <div class="wrap">
+    <div class="eyebrow">Bedienung</div>
+    <h2>Tasten, Kraft und Rütteln.</h2>
+    <div class="tasten">
+      <div><span><kbd>Leertaste</kbd><kbd>Enter</kbd><kbd>🎮</kbd></span><span>Start, sofort Stopp, Weiter</span></div>
+      <div><span><kbd>C</kbd></span><span>Kamera wechseln</span></div>
+      <div><span><kbd>1</kbd>…<kbd>9</kbd></span><span>Bahn wählen</span></div>
+      <div><span><kbd>Esc</kbd></span><span>Zurück zur Bahnwahl, zweimal: Beenden</span></div>
+      <div><span><kbd>F11</kbd></span><span>Vollbild oder Fenster</span></div>
+      <div><span><kbd>Alt</kbd>+<kbd>F4</kbd></span><span>Fenster schließen</span></div>
+    </div>
+    <div class="raster" style="margin-top:36px">
+      <div class="karte" style="--f:var(--orange)"><div class="icon">💪</div><h3>Stärke &amp; Kraft</h3><p>„Sanft“, „Normal“ oder „Kräftig“. Der Kraft-Regler (50–500 %) wirkt zusätzlich und bleibt gespeichert. Nach jeder Erhöhung erst ohne Mitfahrer testen.</p></div>
+      <div class="karte" style="--f:var(--lila)"><div class="icon">🔊</div><h3>Bass Shaker</h3><p>Im Menü einschalten, „Geräte suchen“, Ausgang des Verstärkers wählen. Links ist vorne, rechts hinten. Bei 30 % anfangen.</p></div>
+      <div class="karte" style="--f:var(--tuerkis)"><div class="icon">🚗</div><h3>Boxauto</h3><p>Lenkrad wird erkannt (MOZA, Logitech, Thrustmaster, Fanatec …). Für Kinder: <b>Auto-Gas</b>, nur lenken. KI-Wagen lassen sich abschalten.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="sicher" id="sicherheit">
+  <div class="wrap">
+    <div class="sicher-box">
+      <div class="gross">🦺</div>
+      <div>
+        <div class="eyebrow">Sicherheit</div>
+        <h2 style="font-size:clamp(26px,3.6vw,38px)">Erst die Großen, dann die Kleinen.</h2>
+        <ul>
+          <li>Bei Stopp, Esc und am Fahrtende fährt der Sitz in 2,5 s weich in die Mitte.</li>
+          <li>Hängt oder schließt das Spiel, blendet die Brücke die Bewegung selbst auf null aus.</li>
+          <li>Winkel, Kräfte und Stellgeschwindigkeit sind je Stärke begrenzt.</li>
+          <li><strong>Die Mechanik schützt das nicht:</strong> Kinderhände weg von Hebeln und Motoren, und niemand steht neben dem Sitz, solange er fährt.</li>
+          <li><strong>Vor jeder Fahrt mit Kind</strong> erst ohne Mitfahrer „Sitz testen“.</li>
+          <li><strong>Nie zwei Spiele gleichzeitig</strong> offen haben (HTML und Unity), sonst melden sich zwei beim Sitz.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="bastler">
+  <div class="wrap">
+    <div class="eyebrow">Für Bastler</div>
+    <h2>So hängt alles zusammen.</h2>
+    <div class="kette">
+      <div class="glied" style="--f:var(--pink)"><span class="e">🎢</span><b>Spiel</b><span>rechnet Physik und Kippen, bis 125×/s</span></div>
+      <div class="pfeil">➜</div>
+      <div class="glied" style="--f:var(--orange)"><span class="e">🌉</span><b>Brücke</b><span>WebSocket rein, alle 10 ms ein Paket</span></div>
+      <div class="pfeil">➜</div>
+      <div class="glied" style="--f:var(--gelb)"><span class="e">🎛️</span><b>SimHub</b><span>UDP 20790, dein Motion-Profil</span></div>
+      <div class="pfeil">➜</div>
+      <div class="glied" style="--f:var(--tuerkis)"><span class="e">🔌</span><b>Arduino</b><span>SMC3 über COM4, 500000 Baud</span></div>
+      <div class="pfeil">➜</div>
+      <div class="glied" style="--f:var(--lila)"><span class="e">🪑</span><b>Sitz</b><span>zwei Wischermotoren</span></div>
+    </div>
+    <p class="mute" style="max-width:46em">Alles läuft nur lokal auf dem PC, ohne Freigabe in Firewall oder Router. Ports, Paketformat, Selbst-Bauen und die Unity-Entwicklung stehen in der <a href="https://github.com/Monaco85/RollercosterSim#readme">README</a> und in <a href="https://github.com/Monaco85/RollercosterSim/blob/main/docs/UNITY-ENTWICKLUNG.md">UNITY-ENTWICKLUNG.md</a>.</p>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow">Wenn es hakt</div>
+    <h2>Fragen &amp; Antworten</h2>
+    <details><summary>🟡 Im Spiel steht „SimHub empfängt noch nicht“</summary><div>Das Spiel „Achterbahn“ ist in SimHub noch nicht aktiviert. SimHub neu starten und in der Spieleliste anhaken. Hilft das nach einem SimHub-Update nicht: Spiel schließen, <code>SimHub neu einrichten.bat</code> doppelklicken.</div></details>
+    <details><summary>🔴 „SimHub-Einrichtung fehlt“</summary><div>Die Kennung, an der SimHub die Pakete erkennt, ließ sich nicht ausrechnen. Meldung lesen (HTML: schwarzes Fenster, Unity: <code>Bruecke\bruecke.log</code>) und SimHub aktualisieren.</div></details>
+    <details><summary>↔️ Der Sitz kippt in die falsche Richtung</summary><div>In SimHub bei dieser Achse das Vorzeichen umdrehen. Gewollt ist: Am Lifthügel kippt der Sitz nach hinten, beim Fallen nach vorn, in Kurven legt er sich nach innen wie ein Motorrad.</div></details>
+    <details><summary>🔊 Der Bass Shaker rüttelt doppelt</summary><div>Läuft SimHub ShakeIt auf denselben Shakern, dort die Effekte für dieses Spiel leiser stellen.</div></details>
+    <details><summary>🛡️ „Intelligente App-Steuerung“ blockiert die EXE</summary><div>Diese Windows-11-Funktion kennt keine Ausnahme für einzelne Dateien und lässt sich nur dauerhaft abschalten. Dann lieber melden, statt sie abzuschalten.</div></details>
+    <details><summary>🧪 Geht das auch ohne Sitz?</summary><div>Ja. Ohne Brücke steht „Vorschau ohne Sitz“, und man kann ganz normal fahren und gucken. Die Unity-EXE mit <code>-ohnesitz</code> startet gar keine Brücke.</div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Privates Hobbyprojekt für gemeinsame Fahrten mit Kindern. Grafik, Figuren und Töne stammen aus freien Quellen, siehe <a href="https://github.com/Monaco85/RollercosterSim/blob/main/DRITTANBIETER.md">DRITTANBIETER.md</a>. Quelltext auf <a href="https://github.com/Monaco85/RollercosterSim">GitHub</a>.
+  </div>
+</footer>
+</body>
+</html>

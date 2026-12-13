@@ -2,6 +2,8 @@
 
 Ein Achterbahn-Simulator für den selbstgebauten 2DOF-Rennsitz. Das Spiel läuft auf dem PC in einem eigenen Fenster. SimHub bewegt dazu den Sitz, und auf Wunsch rüttelt der Bass Shaker mit. Gedacht ist das Ganze für gemeinsame Fahrten mit Kindern auf dem Sitz, der sonst für Assetto Corsa genutzt wird.
 
+**Bunte Anleitung:** https://monaco85.github.io/RollercosterSim/
+
 ![Bahnwahl mit den vier Achterbahnen](docs/bilder/menue.jpg)
 
 ## Vorschau
